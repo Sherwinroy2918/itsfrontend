@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Container, Row, Col, Card, Badge, Alert } from 'react-bootstrap';
-import { userService } from '../../services/api';
+import api from '../../api/axios';
 
 const KanbanBoard = ({ issues, searchTerm }) => {
   const [users, setUsers] = useState({});
@@ -8,9 +8,11 @@ const KanbanBoard = ({ issues, searchTerm }) => {
   useEffect(() => {
     const fetchUsers = async () => {
       try {
-        const response = await userService.get('/all');
+        // Changed from userService.get('/all') to api.get('/users')
+        const response = await api.get('/users');
         const userMap = {};
-        response.data.forEach(u => userMap[u.userId] = u.name);
+        // Assuming user objects have 'id' and 'name' properties. Adjust if backend returns different keys.
+        response.data.forEach(u => userMap[u.id] = u.name);
         setUsers(userMap);
       } catch (err) {
         console.error('Error fetching users for Kanban:', err);
@@ -64,6 +66,7 @@ const KanbanBoard = ({ issues, searchTerm }) => {
                 </Card.Text>
                 <div className="d-flex justify-content-between align-items-center mt-2">
                   <small className="text-primary fw-bold">SP: {issue.storyPoint}</small>
+                  {/* Mapped assignee ID to user name */}
                   <small className="text-muted">@{users[issue.assignee] || 'Unknown'}</small>
                 </div>
               </Card.Body>
