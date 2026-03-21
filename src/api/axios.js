@@ -5,6 +5,7 @@ const api = axios.create({
   headers: {
     'Content-Type': 'application/json',
   },
+  withCredentials: true, // Added to handle CORS preflight requests and cookies
 });
 
 // Request interceptor to add Authorization header
