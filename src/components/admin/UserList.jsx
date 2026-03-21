@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Table, Button, Container, Alert, Spinner } from 'react-bootstrap';
-import { userService } from '../../services/api';
+import api from '../../api/axios'; // Import the centralized API instance
 
 const UserList = () => {
   const [users, setUsers] = useState([]);
@@ -11,7 +11,7 @@ const UserList = () => {
   const fetchUsers = async () => {
     setLoading(true);
     try {
-      const response = await userService.get('/all');
+      const response = await api.get('/users'); // Use centralized API instance
       setUsers(response.data);
       setError('');
     } catch (err) {
@@ -29,7 +29,7 @@ const UserList = () => {
   const handleDelete = async (userId) => {
     if (window.confirm('Are you sure you want to delete this user?')) {
       try {
-        await userService.delete(`/${userId}`);
+        await api.delete(`/users/${userId}`); // Use centralized API instance
         setMessage('User deleted successfully.');
         // Refresh the list
         fetchUsers();

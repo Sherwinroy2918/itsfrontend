@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Form, Button, Card, Container, Row, Col, Alert } from 'react-bootstrap';
 import { useNavigate, Link } from 'react-router-dom';
-import { userService } from '../../services/api';
+import api from '../api/axios'; // Import the centralized API instance
 
 const Login = () => {
   const [formData, setFormData] = useState({ email: '', password: '' });
@@ -42,7 +42,8 @@ const Login = () => {
     e.preventDefault();
     setServerError('');
     try {
-      const response = await userService.post('/login', formData);
+      // Use the centralized API instance for login call
+      const response = await api.post('/users/login', formData);
       const user = response.data;
       
       // Store user details in sessionStorage

@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Container, Row, Col, Card, Badge, Alert, Spinner } from 'react-bootstrap';
 import { useSearchParams } from 'react-router-dom';
-import { issueService } from '../../services/api';
+import api from '../../api/axios'; // Import centralized api instance
 import IssueDetailModal from './IssueDetailModal';
 
 const AssigneeDashboard = () => {
@@ -16,10 +16,15 @@ const AssigneeDashboard = () => {
   const currentUserId = parseInt(sessionStorage.getItem('userId'));
 
   const fetchIssues = async () => {
+    if (isNaN(currentUserId)) {
+      setError('User ID not found. Please log in again.');
+      setLoading(false);
+      return;
+    }
     try {
-      // Logic: Fetch all and filter on frontend as requested
-      const response = await issueService.get('');      const assignedIssues = response.data.filter(issue => issue.assignee === currentUserId);
-      setIssues(assignedIssues);
+      // Fetch issues assigned to the current user from the backend
+      const response = await api.get(`/api/issues/assignee/${currentUserId}`);
+      setIssues(response.data);
     } catch (err) {
       console.error('Error fetching issues:', err);
       setError('Failed to load your tasks.');
@@ -32,6 +37,11 @@ const AssigneeDashboard = () => {
     fetchIssues();
   }, [currentUserId]);
 
+  // Client-side filtering is now handled by the backend.
+  // However, if search is still desired for other fields not directly filtered by the API,
+  // it can be re-added here. For now, we assume backend filtering is sufficient for status.
+  // If searchTerm is for filtering by summary/description after fetching, it can be re-added.
+  // For this refactor, we'll assume search terms are meant for the fetched data itself.
   const filteredIssues = issues.filter(issue => {
     if (!searchTerm) return true;
     try {
@@ -108,7 +118,7 @@ const AssigneeDashboard = () => {
 
       {error && <Alert variant="danger">{error}</Alert>}
 
-      {issues.length === 0 ? (
+      {issues.length === 0 && !loading ? ( // Added !loading to prevent showing this alert while loading
         <Alert variant="info" className="text-center py-5">
           <h4>No tasks assigned to you.</h4>
           <p>Great job! You're all caught up.</p>
