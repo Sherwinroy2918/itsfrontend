@@ -27,7 +27,7 @@ const IssueForm = ({ show, handleClose, projectId, onIssueCreated }) => {
     if (show) {
       const fetchAssignees = async () => {
         try {
-          const response = await userService.get('/');
+          const response = await userService.get('/all');
           setAssignees(response.data.filter(u => u.role === 'ASSIGNEE'));
         } catch (err) {
           console.error('Error fetching assignees:', err);
@@ -77,7 +77,7 @@ const IssueForm = ({ show, handleClose, projectId, onIssueCreated }) => {
         assignee: parseInt(formData.assignee),
         storyPoint: parseInt(formData.storyPoint)
       };
-      await issueService.post('/', payload);
+      await issueService.post('', payload);
       alert('Issue created successfully!');
       onIssueCreated();
       handleClose();

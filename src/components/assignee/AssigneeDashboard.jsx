@@ -18,8 +18,7 @@ const AssigneeDashboard = () => {
   const fetchIssues = async () => {
     try {
       // Logic: Fetch all and filter on frontend as requested
-      const response = await issueService.get('/');
-      const assignedIssues = response.data.filter(issue => issue.assignee === currentUserId);
+      const response = await issueService.get('');      const assignedIssues = response.data.filter(issue => issue.assignee === currentUserId);
       setIssues(assignedIssues);
     } catch (err) {
       console.error('Error fetching issues:', err);

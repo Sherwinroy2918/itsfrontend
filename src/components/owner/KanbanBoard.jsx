@@ -8,7 +8,7 @@ const KanbanBoard = ({ issues, searchTerm }) => {
   useEffect(() => {
     const fetchUsers = async () => {
       try {
-        const response = await userService.get('/');
+        const response = await userService.get('/all');
         const userMap = {};
         response.data.forEach(u => userMap[u.userId] = u.name);
         setUsers(userMap);

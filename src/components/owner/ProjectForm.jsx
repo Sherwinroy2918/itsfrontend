@@ -16,7 +16,7 @@ const ProjectForm = () => {
   useEffect(() => {
     const fetchOwners = async () => {
       try {
-        const response = await userService.get('/');
+        const response = await userService.get('/all');
         const projectOwners = response.data.filter(user => user.role === 'PROJECT_OWNER');
         setOwners(projectOwners);
       } catch (err) {
@@ -57,7 +57,7 @@ const ProjectForm = () => {
 
     setLoading(true);
     try {
-      await projectService.post('/', data);
+      await projectService.post('', data);
       alert('Project created successfully!');
       navigate('/owner');
     } catch (err) {

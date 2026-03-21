@@ -11,7 +11,7 @@ const UserList = () => {
   const fetchUsers = async () => {
     setLoading(true);
     try {
-      const response = await userService.get('/');
+      const response = await userService.get('/all');
       setUsers(response.data);
       setError('');
     } catch (err) {
