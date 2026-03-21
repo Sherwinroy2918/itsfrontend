@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Modal, Form, Button, Alert, Row, Col } from 'react-bootstrap';
 import { isPrime } from '../../services/validators';
-import { userService, issueService } from '../../services/api';
+import api from '../../api/axios';
 
 const IssueForm = ({ show, handleClose, projectId, onIssueCreated }) => {
   const currentUserId = sessionStorage.getItem('userId');
@@ -27,7 +27,8 @@ const IssueForm = ({ show, handleClose, projectId, onIssueCreated }) => {
     if (show) {
       const fetchAssignees = async () => {
         try {
-          const response = await userService.get('/all');
+          // Changed from userService.get('/all') to api.get('/users')
+          const response = await api.get('/users');
           setAssignees(response.data.filter(u => u.role === 'ASSIGNEE'));
         } catch (err) {
           console.error('Error fetching assignees:', err);
@@ -77,7 +78,8 @@ const IssueForm = ({ show, handleClose, projectId, onIssueCreated }) => {
         assignee: parseInt(formData.assignee),
         storyPoint: parseInt(formData.storyPoint)
       };
-      await issueService.post('', payload);
+      // Changed from issueService.post('', payload) to api.post('/issues', payload)
+      await api.post('/issues', payload);
       alert('Issue created successfully!');
       onIssueCreated();
       handleClose();
