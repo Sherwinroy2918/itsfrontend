@@ -1,14 +1,15 @@
 import React, { useState, useEffect } from 'react';
 import { Form, Button, Card, Container, Row, Col, Alert } from 'react-bootstrap';
 import { useNavigate, Link } from 'react-router-dom';
-import { userService } from '../../services/api';
+import api from '../api/axios'; // Import the centralized API instance
 
 const Signup = () => {
   const [formData, setFormData] = useState({
     name: '',
     email: '',
     password: '',
-    role: 'PROJECT_OWNER'
+    role: '', // Default role to empty string
+    profile: '' // Changed from profileImage to profile to match backend DTO
   });
   const [errors, setErrors] = useState({});
   const [serverError, setServerError] = useState('');
@@ -30,6 +31,7 @@ const Signup = () => {
     } else if (formData.password.length < 6) {
       newErrors.password = 'Password must be at least 6 characters';
     }
+    if (!formData.role) newErrors.role = 'Role is required'; // Validation for role
     
     setErrors(newErrors);
     setIsFormValid(Object.keys(newErrors).length === 0);
@@ -46,14 +48,29 @@ const Signup = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setServerError('');
+    setServerError(''); // Clear previous server errors
+
+    if (!isFormValid) {
+        // Should not happen if button is disabled, but as a safeguard
+        return; 
+    }
+
     try {
-      // profile field is removed as per request
-      await userService.post('/signup', formData);
-      alert('Signup successful! Please login.');
+      // Use the centralized API instance for calls
+      // The backend endpoint for signup is /users/signup, not /users/register as per backend
+      const response = await api.post('/users/signup', formData); 
+      alert('Signup successful!');
       navigate('/login');
     } catch (err) {
-      setServerError(err.response?.data?.message || 'Signup failed. Email might already exist.');
+      console.error("Signup failed:", err);
+      // Handle errors with priority
+      if (err.response && err.response.data && err.response.data.message) {
+        setServerError(err.response.data.message); // Backend error message
+      } else if (err.message) {
+        setServerError(err.message); // Network or CORS error
+      } else {
+        setServerError('Something went wrong'); // Fallback error
+      }
     }
   };
 
@@ -107,11 +124,16 @@ const Signup = () => {
 
                 <Form.Group className="mb-4">
                   <Form.Label>Role</Form.Label>
-                  <Form.Select name="role" value={formData.role} onChange={handleChange}>
+                  <Form.Select name="role" value={formData.role} onChange={handleChange} isInvalid={!!errors.role}>
+                    <option value="">-- Select Role --</option> {/* Default to empty string */}
                     <option value="PROJECT_OWNER">Project Owner</option>
                     <option value="ASSIGNEE">Assignee</option>
                   </Form.Select>
+                  <Form.Control.Feedback type="invalid">{errors.role}</Form.Control.Feedback>
                 </Form.Group>
+                
+                {/* Hidden field for profile, as backend expects it but frontend does not capture input */}
+                <input type="hidden" name="profile" value={formData.profile} />
 
                 <div className="d-grid gap-2">
                   <Button variant="success" type="submit" disabled={!isFormValid}>
